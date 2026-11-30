@@ -38,6 +38,8 @@ function injectStyles() {
     #rkModal .rk-catalog-modal{width:min(1100px,100%);max-width:1100px}
     .rk-catalog-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-top:16px}
     .rk-catalog-grid .product{min-width:0}
+    .rk-catalog-search{display:flex;gap:8px;margin:14px 0;flex-wrap:wrap}
+    .rk-catalog-search input{flex:1;min-width:180px;padding:12px;border-radius:7px;border:1px solid #64748b}
     #rkModal .rk-account-area{display:block}
     .rk-account-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}
     .rk-info-card{background:#242424;border:1px solid #444;padding:16px;border-radius:10px}
@@ -103,17 +105,33 @@ function ensureDashboardButton() {
 window.rkOpenServerCatalog = function() {
   showModal("Server Services", `
     <p class="rk-muted">Choose a server tool to view its details and place an order.</p>
+    <div class="rk-catalog-search">
+      <input id="rkServerSearchInput" type="search" placeholder="Search tools by name, category or details...">
+      <button type="button" class="rk-action" id="rkServerSearchButton">Search</button>
+    </div>
     <div id="rkServerCatalog" class="rk-catalog-grid"></div>
   `);
-  const modalBox = document.querySelector("#rkModal .rk-modal-box");
+  const modalBox = Array.from(document.querySelectorAll(".rk-modal .rk-modal-box")).at(-1);
   modalBox?.classList.add("rk-catalog-modal");
   const catalog = $("rkServerCatalog");
-  if (!catalog) return;
-  if (!customerTools.length) {
-    catalog.innerHTML = "<div class='rk-empty'>No active server tools available yet.</div>";
-    return;
-  }
-  catalog.innerHTML = customerTools.map(renderToolCard).join("");
+  const searchInput = $("rkServerSearchInput");
+  const renderCatalog = () => {
+    if (!catalog) return;
+    const query = (searchInput?.value || "").trim().toLowerCase();
+    const filtered = customerTools.filter(tool =>
+      [tool.name, tool.category, tool.description]
+        .some(value => String(value || "").toLowerCase().includes(query))
+    );
+    catalog.innerHTML = filtered.length
+      ? filtered.map(renderToolCard).join("")
+      : "<div class='rk-empty'>No matching tools found.</div>";
+  };
+  $("rkServerSearchButton")?.addEventListener("click", renderCatalog);
+  searchInput?.addEventListener("keydown", event => {
+    if (event.key === "Enter") renderCatalog();
+  });
+  searchInput?.addEventListener("input", renderCatalog);
+  renderCatalog();
 };
 
 window.rkOpenDashboard = function() {
@@ -385,10 +403,8 @@ function renderAccount() {
 }
 
 function showModal(title, body) {
-  closeModal();
-
   const modal = document.createElement("div");
-  modal.id = "rkModal";
+  if (!document.querySelector(".rk-modal")) modal.id = "rkModal";
   modal.className = "rk-modal";
 
   modal.innerHTML = `
@@ -407,10 +423,19 @@ function showModal(title, body) {
 }
 
 function closeModal() {
+  const modals = Array.from(document.querySelectorAll(".rk-modal"));
+  const topModal = modals[modals.length - 1];
+  if (!topModal) return;
+
+  if (modals.length > 1) {
+    topModal.remove();
+    return;
+  }
+
   const area = $("rkCustomerArea");
   const holder = $("rkAccountHolder");
-  if (area && holder && $("rkModal")) holder.appendChild(area);
-  $("rkModal")?.remove();
+  if (area && holder) holder.appendChild(area);
+  topModal.remove();
 }
 
 window.rkCloseModal = closeModal;
