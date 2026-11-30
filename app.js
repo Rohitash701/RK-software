@@ -219,11 +219,26 @@ function renderContactDetails() {
   const email = settingValue("contact_email");
   const whatsapp = settingValue("whatsapp_number");
 
+  const telegram = settingValue("telegram_link");
+  const phone = String(whatsapp || "").replace(/\\D/g, "");
+  const whatsappLink = phone ? "https://wa.me/" + phone : "";
   contact.innerHTML = `
     <h3>RK SOFTWARE SUPPORT</h3>
-    ${email ? `<p>Contact Email: <a style="color:#f59e0b" href="mailto:${escapeHTML(email)}">${escapeHTML(email)}</a></p>` : ""}
-    ${whatsapp ? `<p>WhatsApp: ${escapeHTML(whatsapp)}</p>` : ""}
-    ${!email && !whatsapp ? `<p class="rk-muted">Official contact details will appear here when configured by Admin.</p>` : ""}
+    ${email ? `<p>Contact Email: <a style="color:#ff9b45" href="mailto:${escapeHTML(email)}">${escapeHTML(email)}</a></p>` : ""}
+    ${whatsapp ? `<p>WhatsApp: <a style="color:#25d366" href="${whatsappLink}" target="_blank" rel="noopener">${escapeHTML(whatsapp)}</a></p>` : ""}
+    ${telegram ? `<p>Telegram: <a style="color:#38bdf8" href="${escapeHTML(telegram)}" target="_blank" rel="noopener">Open Telegram</a></p>` : ""}
+    ${!email && !whatsapp && !telegram ? `<p class="rk-muted">Official contact details will appear here when configured by Admin.</p>` : ""}
+  `;
+  let floating = $("rkFloatingContact");
+  if (!floating) {
+    floating = document.createElement("div");
+    floating.id = "rkFloatingContact";
+    floating.className = "rk-floating-contact";
+    document.body.appendChild(floating);
+  }
+  floating.innerHTML = `
+    ${whatsappLink ? `<a class="rk-float-link rk-float-whatsapp" href="${whatsappLink}" target="_blank" rel="noopener" aria-label="Chat on WhatsApp" title="WhatsApp">◉</a>` : ""}
+    ${telegram ? `<a class="rk-float-link rk-float-telegram" href="${escapeHTML(telegram)}" target="_blank" rel="noopener" aria-label="Open Telegram" title="Telegram">➤</a>` : ""}
   `;
 }
 
@@ -670,10 +685,35 @@ window.rkLogout = async function() {
   showMessage("Logged out successfully.");
 };
 
+function bindHomepagePopups() {
+  if (document.body.dataset.rkPopupsBound === "1") return;
+  document.body.dataset.rkPopupsBound = "1";
+  document.addEventListener("click", event => {
+    const link = event.target.closest('a[href="#imei"],a[href="#rental"],a[href="#files"],a[href="#support"]');
+    if (!link) return;
+    event.preventDefault();
+    $("mainNav")?.classList.remove("open");
+    const key = link.getAttribute("href");
+    const whatsapp = String(settingValue("whatsapp_number") || "").replace(/\\D/g, "");
+    const wa = whatsapp ? "https://wa.me/" + whatsapp : "";
+    const content = {
+      "#imei": ["IMEI Service", "Authorized device-related service options will be listed here. Select an available service from the catalogue or contact our support team for details."],
+      "#rental": ["Tool Rental", "Tool rental plans, access duration and pricing will be published here when configured. Contact support to enquire about availability."],
+      "#files": ["File Service", "File service requests and delivery information will be listed here. Contact support with your file requirement."],
+      "#support": ["Help & Support", "Need help with an order, wallet or service? Contact RK SOFTWARE support directly."]
+    }[key];
+    const contactAction = wa
+      ? '<p><a class="rk-action" href="' + wa + '" target="_blank" rel="noopener">Chat on WhatsApp</a></p>'
+      : '<p class="rk-muted">WhatsApp contact will appear here when configured.</p>';
+    showModal(content[0], '<p class="rk-popup-copy">' + content[1] + '</p>' + contactAction);
+  });
+}
+
 async function startApp() {
   injectStyles();
   ensureAccountArea();
   ensureServerCatalogLinks();
+  bindHomepagePopups();
 
   const sessionResult = await supabaseClient.auth.getSession();
 
