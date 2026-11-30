@@ -130,3 +130,17 @@ body.rk-logged-in .rk-main-banner{order:1!important}
   .rk-gsm-tool img,.rk-brand-mark{height:54px;width:54px}
   .rk-brand-row{gap:14px}
 }
+
+.rk-dongle-visual{height:58px;width:82px;position:relative;display:grid;place-items:center;margin:4px auto 7px;border-radius:7px;background:linear-gradient(145deg,#555d69 0%,#171d28 28%,#05080d 75%,#343c48 100%);border:1px solid #77808d;box-shadow:inset 0 2px 5px #ffffff35,inset 0 -5px 8px #000,0 8px 13px #0009;transform:perspective(130px) rotateX(7deg)}
+.rk-dongle-visual:before{content:"";position:absolute;left:-16px;top:17px;width:18px;height:24px;background:linear-gradient(90deg,#7b8794,#e0e4e8 45%,#65717c);border:1px solid #9ca3af;border-radius:2px 0 0 2px;box-shadow:0 2px 4px #0008}
+.rk-dongle-visual:after{content:"";position:absolute;right:7px;top:6px;width:5px;height:5px;border-radius:50%;background:#ff8a22;box-shadow:0 0 8px #ff8a22}
+.rk-dongle-visual span{font:900 13px 'Space Grotesk';letter-spacing:1px;color:#f5f6f8;text-shadow:0 2px 5px #000;z-index:1}
+.rk-dongle-tfm{background:linear-gradient(145deg,#555,#101010 55%,#252525)}
+.rk-dongle-tsm{background:linear-gradient(145deg,#183d59,#08121c 55%,#1d3348)}
+.rk-dongle-tsm span{color:#6ecfff}
+.rk-dongle-eft{background:linear-gradient(145deg,#5c2925,#111 55%,#3a1514)}
+.rk-dongle-eft span{color:#ff8b78}
+.rk-dongle-chimera{background:linear-gradient(145deg,#5a4a24,#12110b 55%,#3a3018)}
+.rk-dongle-chimera span{color:#e9ce76}
+.rk-dongle-unlock{background:linear-gradient(145deg,#795019,#17100a 55%,#483013)}
+.rk-dongle-unlock span{color:#ffc36e}
