@@ -200,6 +200,12 @@ async function loadWebsiteSettings() {
     websiteSettings[row.setting_key] = row.setting_value;
   });
 
+  const heroBannerUrl = settingValue("hero_banner_url");
+  const heroBanner = $("rkMainHeroBanner");
+  if (heroBanner && heroBannerUrl) {
+    heroBanner.src = heroBannerUrl;
+  }
+
   renderContactDetails();
 }
 
