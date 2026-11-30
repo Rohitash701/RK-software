@@ -32,7 +32,10 @@ function injectStyles() {
   const style = document.createElement("style");
   style.id = "rkDynamicStyles";
   style.textContent = `
-    .rk-account-area{padding:24px;background:#171717;color:white;border-radius:14px;margin:25px 0}
+    .rk-account-area{padding:24px;background:#171717;color:white;border-radius:14px;margin:0}
+    #rkDashboardNav{cursor:pointer}
+    #rkModal .rk-modal-box{max-width:760px}
+    #rkModal .rk-account-area{display:block}
     .rk-account-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}
     .rk-info-card{background:#242424;border:1px solid #444;padding:16px;border-radius:10px}
     .rk-info-card h3{margin:0 0 10px;color:#f59e0b}
@@ -66,15 +69,46 @@ function ensureAccountArea() {
     <div id="rkAccountContent">Checking account...</div>
   `;
 
-  const main = document.querySelector("main");
-  const support = $("support");
-
-  if (support && support.closest("section")) {
-    support.closest("section").before(area);
-  } else if (main) {
-    main.appendChild(area);
+  let holder = $("rkAccountHolder");
+  if (!holder) {
+    holder = document.createElement("div");
+    holder.id = "rkAccountHolder";
+    holder.style.display = "none";
+    document.body.appendChild(holder);
   }
+  holder.appendChild(area);
+  ensureDashboardButton();
 }
+
+function ensureDashboardButton() {
+  const nav = $("mainNav");
+  if (!nav || $("rkDashboardNav")) return;
+
+  const link = document.createElement("a");
+  link.id = "rkDashboardNav";
+  link.href = "#dashboard";
+  link.textContent = "Dashboard";
+  link.style.display = "none";
+  link.addEventListener("click", event => {
+    event.preventDefault();
+    nav.classList.remove("open");
+    window.rkOpenDashboard();
+  });
+  nav.appendChild(link);
+}
+
+window.rkOpenDashboard = function() {
+  if (!currentUser) {
+    window.location.href = "server.html#login";
+    return;
+  }
+
+  ensureAccountArea();
+  showModal("Customer Dashboard", "<div id='rkDashboardMount'></div>");
+  const area = $("rkCustomerArea");
+  const mount = $("rkDashboardMount");
+  if (area && mount) mount.appendChild(area);
+};
 
 function ensureContactArea() {
   let contact = $("rkContactDetails");
@@ -262,6 +296,10 @@ async function loadCustomerData() {
 }
 
 function renderAccount() {
+  ensureDashboardButton();
+  const dashboardLink = $("rkDashboardNav");
+  if (dashboardLink) dashboardLink.style.display = currentUser ? "inline-block" : "none";
+
   const content = $("rkAccountContent");
   if (!content) return;
 
@@ -337,6 +375,9 @@ function showModal(title, body) {
 }
 
 function closeModal() {
+  const area = $("rkCustomerArea");
+  const holder = $("rkAccountHolder");
+  if (area && holder && $("rkModal")) holder.appendChild(area);
   $("rkModal")?.remove();
 }
 
