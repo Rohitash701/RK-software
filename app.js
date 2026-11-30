@@ -220,7 +220,7 @@ function renderContactDetails() {
   const whatsapp = settingValue("whatsapp_number");
 
   const telegram = settingValue("telegram_link");
-  const phone = String(whatsapp || "").replace(/\\D/g, "");
+  const phone = String(whatsapp || "").replace(/\D/g, "");
   const whatsappLink = phone ? "https://wa.me/" + phone : "";
   contact.innerHTML = `
     <h3>RK SOFTWARE SUPPORT</h3>
@@ -694,7 +694,7 @@ function bindHomepagePopups() {
     event.preventDefault();
     $("mainNav")?.classList.remove("open");
     const key = link.getAttribute("href");
-    const whatsapp = String(settingValue("whatsapp_number") || "").replace(/\\D/g, "");
+    const whatsapp = String(settingValue("whatsapp_number") || "").replace(/\D/g, "");
     const wa = whatsapp ? "https://wa.me/" + whatsapp : "";
     const content = {
       "#imei": ["IMEI Service", "Authorized device-related service options will be listed here. Select an available service from the catalogue or contact our support team for details."],
