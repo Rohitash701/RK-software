@@ -144,3 +144,31 @@ body.rk-logged-in .rk-main-banner{order:1!important}
 .rk-dongle-chimera span{color:#e9ce76}
 .rk-dongle-unlock{background:linear-gradient(145deg,#795019,#17100a 55%,#483013)}
 .rk-dongle-unlock span{color:#ffc36e}
+
+
+/* Final homepage composition: Welcome icons, six Popular Tools, twin GSM showcases */
+.rk-welcome-panel{order:1;margin:24px 8% 12px;padding:24px 26px;border:1px solid rgba(255,166,83,.24);border-radius:16px;background:linear-gradient(120deg,rgba(13,22,37,.96),rgba(24,19,17,.96));box-shadow:0 14px 38px #0006}
+.rk-welcome-heading{text-align:center;margin-bottom:18px}
+.rk-welcome-heading h2{font:800 clamp(23px,3vw,34px) 'Space Grotesk';color:#fff;margin:8px 0}
+.rk-welcome-heading h2 em{font-style:normal;color:#ff8a22}
+.rk-welcome-heading p{margin:0;color:#aab5c8;font-size:12px}
+.rk-welcome-icons{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+.rk-welcome-icons a{display:flex;min-height:88px;flex-direction:column;align-items:center;justify-content:center;gap:9px;padding:12px 6px;border:1px solid rgba(255,255,255,.1);border-radius:12px;background:linear-gradient(145deg,#1c2a40,#0c1422);color:#f4f7fc;text-decoration:none;transition:.2s}
+.rk-welcome-icons a:hover{transform:translateY(-3px);border-color:#ff922e;box-shadow:0 8px 24px #ff851f20}
+.rk-welcome-icons a span{width:36px;height:36px;display:grid;place-items:center;border-radius:10px;background:linear-gradient(135deg,#ff7a18,#ffc064);color:#101522;font-size:21px;font-weight:900}
+.rk-welcome-icons a b{font-size:10px;text-align:center;letter-spacing:.2px}
+.rk-home-layout #welcome{order:1}
+.rk-home-layout #server{order:2}
+.rk-home-layout #groups{order:3}
+.rk-home-layout #gsmShowcase{order:4}
+.rk-home-layout #gsmHardware{order:5}
+.rk-home-layout .trust-strip{order:6}
+.rk-home-layout #services{order:7}
+.rk-gsm-showcase-secondary{margin-top:0;background:radial-gradient(ellipse at 75% 45%,rgba(37,184,255,.22),transparent 42%),linear-gradient(120deg,#080d18,#101b2d 58%,#17100b);border-color:rgba(48,174,240,.36)}
+.rk-hardware-art{position:relative;z-index:1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;align-items:center}
+.rk-hardware-device{height:112px;display:flex;align-items:center;justify-content:center;position:relative;border:1px solid #9b9b9b;border-radius:12px;background:linear-gradient(145deg,#596575,#141b27 35%,#05080e 80%);box-shadow:inset 0 2px 8px #ffffff38,0 14px 24px #0009;transform:perspective(250px) rotateY(-7deg)}
+.rk-hardware-device:before{content:"";position:absolute;left:-11px;top:42%;width:12px;height:25px;background:linear-gradient(90deg,#7d8791,#e8edf1,#66717c);border-radius:2px 0 0 2px}
+.rk-hardware-device span{font:900 11px 'Space Grotesk';letter-spacing:.5px;color:#f8fafc;text-shadow:0 2px 8px #000}
+.device-tfm{border-color:#d8d8d8}.device-tsm{border-color:#36baff}.device-tsm span{color:#74d5ff}.device-eft{border-color:#ff765e}.device-eft span{color:#ff9a86}.device-chimera{border-color:#d6b65d}.device-chimera span{color:#f4d77c}
+@media(max-width:760px){.rk-welcome-panel{margin:18px 5% 10px;padding:20px 14px}.rk-welcome-icons{grid-template-columns:repeat(3,minmax(0,1fr))}.rk-hardware-art{grid-template-columns:repeat(3,minmax(0,1fr))}.rk-hardware-device{height:82px}}
+@media(max-width:420px){.rk-welcome-icons a{min-height:78px}.rk-welcome-icons a b{font-size:9px}.rk-hardware-art{grid-template-columns:repeat(2,minmax(0,1fr))}}
