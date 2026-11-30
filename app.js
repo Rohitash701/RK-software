@@ -35,6 +35,9 @@ function injectStyles() {
     .rk-account-area{padding:24px;background:#171717;color:white;border-radius:14px;margin:0}
     #rkDashboardNav{cursor:pointer}
     #rkModal .rk-modal-box{max-width:760px}
+    #rkModal .rk-catalog-modal{width:min(1100px,100%);max-width:1100px}
+    .rk-catalog-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-top:16px}
+    .rk-catalog-grid .product{min-width:0}
     #rkModal .rk-account-area{display:block}
     .rk-account-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}
     .rk-info-card{background:#242424;border:1px solid #444;padding:16px;border-radius:10px}
@@ -96,6 +99,22 @@ function ensureDashboardButton() {
   });
   nav.appendChild(link);
 }
+
+window.rkOpenServerCatalog = function() {
+  showModal("Server Services", `
+    <p class="rk-muted">Choose a server tool to view its details and place an order.</p>
+    <div id="rkServerCatalog" class="rk-catalog-grid"></div>
+  `);
+  const modalBox = document.querySelector("#rkModal .rk-modal-box");
+  modalBox?.classList.add("rk-catalog-modal");
+  const catalog = $("rkServerCatalog");
+  if (!catalog) return;
+  if (!customerTools.length) {
+    catalog.innerHTML = "<div class='rk-empty'>No active server tools available yet.</div>";
+    return;
+  }
+  catalog.innerHTML = customerTools.map(renderToolCard).join("");
+};
 
 window.rkOpenDashboard = function() {
   if (!currentUser) {
@@ -242,6 +261,19 @@ function renderToolCard(tool) {
       </div>
     </article>
   `;
+}
+
+function ensureServerCatalogLinks() {
+  document.querySelectorAll('a[href="#server"]').forEach(link => {
+    if (link.dataset.rkCatalogBound === "1") return;
+    link.dataset.rkCatalogBound = "1";
+    link.addEventListener("click", event => {
+      event.preventDefault();
+      event.stopPropagation();
+      $("mainNav")?.classList.remove("open");
+      window.rkOpenServerCatalog();
+    });
+  });
 }
 
 function renderTools() {
@@ -616,6 +648,7 @@ window.rkLogout = async function() {
 async function startApp() {
   injectStyles();
   ensureAccountArea();
+  ensureServerCatalogLinks();
 
   const sessionResult = await supabaseClient.auth.getSession();
 
