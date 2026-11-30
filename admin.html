@@ -203,6 +203,14 @@ label.check input{width:auto;margin:0}
 <input id="settingSiteName" placeholder="RK SOFTWARE">
 <label class="field-label" for="settingLogoUrl">Logo Image URL</label>
 <input id="settingLogoUrl" placeholder="https://example.com/logo.png">
+
+<hr style="border-color:#444;margin:20px 0">
+<h3>Main Homepage Banner</h3>
+<p class="muted">Upload your own top banner image. It will replace the default main banner on the homepage.</p>
+<label class="field-label" for="settingHeroBannerFile">Upload Main Banner Image</label>
+<input id="settingHeroBannerFile" type="file" accept="image/png,image/jpeg,image/webp">
+<img id="settingHeroBannerPreview" class="photo-preview" alt="Main banner preview" style="width:100%;height:auto;max-height:220px;object-fit:contain">
+<p class="muted">PNG, JPG or WEBP. Maximum size 5 MB. Select image, then save website settings.</p>
 <label class="field-label" for="settingWhatsapp">WhatsApp Number</label>
 <input id="settingWhatsapp" placeholder="91XXXXXXXXXX">
 <label class="field-label" for="settingContactEmail">Contact Email</label>
@@ -239,6 +247,7 @@ const $=id=>document.getElementById(id);
 let selectedCustomer=null;
 let selectedPhotoFile=null;
 let previewUrl=null;
+let selectedHeroBannerUrl="";
 
 function showMessage(id,text,type=""){
   $(id).textContent=text;
@@ -810,7 +819,18 @@ async function loadSettings(){
   try{
     const {data,error}=await supabaseClient.from("rk_website_settings").select("setting_key,setting_value");
     if(error)throw error;
-    (data||[]).forEach(row=>setSettingValue(row.setting_key,row.setting_value));
+    (data||[]).forEach(row=>{
+      setSettingValue(row.setting_key,row.setting_value);
+      if(row.setting_key==="hero_banner_url"){
+        selectedHeroBannerUrl=typeof row.setting_value==="string"?row.setting_value:(row.setting_value?.url||row.setting_value?.value||"");
+        if(selectedHeroBannerUrl){
+          $("settingHeroBannerPreview").src=selectedHeroBannerUrl;
+          $("settingHeroBannerPreview").style.display="block";
+        }else{
+          $("settingHeroBannerPreview").style.display="none";
+        }
+      }
+    });
     showMessage("settingsMessage","Settings loaded successfully.","good");
   }catch(e){
     showMessage("settingsMessage","Could not load settings: "+e.message,"bad");
@@ -818,10 +838,36 @@ async function loadSettings(){
 }
 $("loadSettingsBtn").onclick=loadSettings;
 
+$("settingHeroBannerFile").addEventListener("change",async()=>{
+  const file=$("settingHeroBannerFile").files[0];
+  if(!file)return;
+  const validation=validPhoto(file);
+  if(validation){
+    showMessage("settingsMessage",validation,"bad");
+    $("settingHeroBannerFile").value="";
+    return;
+  }
+  $("settingHeroBannerPreview").src=URL.createObjectURL(file);
+  $("settingHeroBannerPreview").style.display="block";
+  $("settingHeroBannerFile").disabled=true;
+  showMessage("settingsMessage","Uploading main banner image...");
+  try{
+    selectedHeroBannerUrl=await uploadToolPhoto(file);
+    $("settingHeroBannerPreview").src=selectedHeroBannerUrl;
+    showMessage("settingsMessage","Banner uploaded. Now tap SAVE WEBSITE SETTINGS.","good");
+  }catch(e){
+    selectedHeroBannerUrl="";
+    showMessage("settingsMessage","Banner upload failed: "+e.message,"bad");
+  }finally{
+    $("settingHeroBannerFile").disabled=false;
+  }
+});
+
 $("saveSettingsBtn").onclick=async()=>{
   const values={
     site_name:$("settingSiteName").value.trim(),
     logo_url:$("settingLogoUrl").value.trim(),
+    hero_banner_url:selectedHeroBannerUrl,
     whatsapp_number:$("settingWhatsapp").value.trim(),
     contact_email:$("settingContactEmail").value.trim(),
     upi_id:$("settingUpi").value.trim(),
