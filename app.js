@@ -222,6 +222,17 @@ function renderContactDetails() {
   const telegram = settingValue("telegram_link");
   const phone = String(whatsapp || "").replace(/\D/g, "");
   const whatsappLink = phone ? "https://wa.me/" + phone : "";
+  const heroWhatsApp = $("rkHeroWhatsApp");
+  if (heroWhatsApp) {
+    if (whatsappLink) {
+      heroWhatsApp.href = whatsappLink;
+      heroWhatsApp.style.display = "inline-flex";
+    } else {
+      heroWhatsApp.style.display = "none";
+    }
+  }
+  const gsmWhatsApp = document.querySelector(".rk-gsm-whatsapp");
+  if (gsmWhatsApp && whatsappLink) gsmWhatsApp.href = whatsappLink;
   contact.innerHTML = `
     <h3>RK SOFTWARE SUPPORT</h3>
     ${email ? `<p>Contact Email: <a style="color:#ff9b45" href="mailto:${escapeHTML(email)}">${escapeHTML(email)}</a></p>` : ""}
