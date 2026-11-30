@@ -357,6 +357,7 @@ function renderTools() {
   if (!customerTools.length) {
     productGrid.textContent = "No tools available yet.";
     recentGrid.textContent = "No tools available yet.";
+    renderGsmShowcase();
     return;
   }
 
@@ -365,6 +366,7 @@ function renderTools() {
 
   recentGrid.innerHTML = customerTools.slice(4)
     .map(renderToolCard).join("");
+  renderGsmShowcase();
 }
 
 async function loadCustomerData() {
@@ -401,6 +403,7 @@ async function loadCustomerData() {
 
 function renderAccount() {
   ensureDashboardButton();
+  renderHomeDashboard();
   const dashboardLink = $("rkDashboardNav");
   if (dashboardLink) dashboardLink.style.display = currentUser ? "inline-block" : "none";
 
