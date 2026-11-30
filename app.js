@@ -333,7 +333,7 @@ function renderGsmShowcase() {
   ];
   holder.innerHTML = brands.map(brand => {
     const tool = customerTools.find(item => String(item.name || "").toLowerCase().includes(brand.key));
-    let visual = '<div class="rk-brand-mark">' + brand.mark + '</div>';
+    let visual = '<div class="rk-dongle-visual rk-dongle-' + brand.key + '"><span>' + brand.mark + '</span></div>';
     if (tool && tool.image_url) visual = '<img src="' + escapeHTML(tool.image_url) + '" alt="' + escapeHTML(brand.label) + '">';
     return '<div class="rk-gsm-tool">' + visual + '<b>' + brand.label + '</b></div>';
   }).join("");
