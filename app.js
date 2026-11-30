@@ -372,10 +372,10 @@ function renderTools() {
     return;
   }
 
-  productGrid.innerHTML = customerTools.slice(0, 4)
+  productGrid.innerHTML = customerTools.slice(0, 6)
     .map(renderToolCard).join("");
 
-  recentGrid.innerHTML = customerTools.slice(4)
+  recentGrid.innerHTML = customerTools.slice(6)
     .map(renderToolCard).join("");
   renderGsmShowcase();
 }
