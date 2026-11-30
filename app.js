@@ -309,6 +309,45 @@ function ensureServerCatalogLinks() {
   });
 }
 
+
+function renderGsmShowcase() {
+  const holder = $("rkGsmToolShowcase");
+  if (!holder) return;
+  const brands = [
+    {label:"UNLOCK TOOL",key:"unlock",mark:"UNLOCK"},
+    {label:"TFM DONGLE",key:"tfm",mark:"TFM"},
+    {label:"TSM DONGLE",key:"tsm",mark:"TSM"},
+    {label:"EFT PRO",key:"eft",mark:"EFT"},
+    {label:"CHIMERA",key:"chimera",mark:"CHIMERA"}
+  ];
+  holder.innerHTML = brands.map(brand => {
+    const tool = customerTools.find(item => String(item.name || "").toLowerCase().includes(brand.key));
+    let visual = '<div class="rk-brand-mark">' + brand.mark + '</div>';
+    if (tool && tool.image_url) visual = '<img src="' + escapeHTML(tool.image_url) + '" alt="' + escapeHTML(brand.label) + '">';
+    return '<div class="rk-gsm-tool">' + visual + '<b>' + brand.label + '</b></div>';
+  }).join("");
+}
+
+function renderHomeDashboard() {
+  const section = $("rkHomeDashboard");
+  if (!section) return;
+  const loggedIn = !!currentUser;
+  document.body.classList.toggle("rk-logged-in", loggedIn);
+  section.style.display = loggedIn ? "flex" : "none";
+  if (!loggedIn) return;
+  const name = customerProfile?.full_name || currentUser.user_metadata?.full_name || currentUser.email || "Customer";
+  const cards = $("rkHomeDashboardCards");
+  const welcome = $("rkHomeWelcomeText");
+  if (welcome) welcome.textContent = "Hello " + name + " — manage your wallet, orders and account here.";
+  if (cards) {
+    cards.innerHTML =
+      '<div class="rk-home-stat"><small>WALLET BALANCE</small><b>' + money(customerWallet?.balance ?? 0) + '</b><span>' + escapeHTML(currency) + '</span></div>' +
+      '<div class="rk-home-stat"><small>CUSTOMER ID</small><b>' + escapeHTML(customerProfile?.customer_id || "Pending") + '</b><span>YOUR ACCOUNT</span></div>' +
+      '<div class="rk-home-stat"><small>ACCOUNT STATUS</small><b>' + (customerProfile?.is_blocked ? "BLOCKED" : "ACTIVE") + '</b><span>RK SOFTWARE</span></div>' +
+      '<button class="rk-home-open" type="button" onclick="rkOpenDashboard()">OPEN FULL DASHBOARD ↗</button>';
+  }
+}
+
 function renderTools() {
   const productGrid = $("productGrid");
   const recentGrid = $("recentGrid");
