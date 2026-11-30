@@ -257,3 +257,12 @@ footer{background:#050505;border-top:1px solid #222}
  #productGrid .product-image,#productGrid .rk-product-photo{height:75px}
  #server{padding:14px 12px!important}
 }
+
+
+/* Use the three approved banner artworks as real image assets */
+.rk-main-banner{display:block!important;min-height:0!important;padding:0!important;overflow:hidden}
+.rk-main-banner:before{display:none}
+.rk-banner-section{display:block!important;padding:0!important;min-height:0!important;overflow:hidden}
+.rk-banner-image{display:block;width:100%;height:auto;object-fit:cover;border:0}
+.rk-banner-hero{width:100%;border-radius:10px}
+.rk-banner-lower{width:100%;border-radius:10px}
