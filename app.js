@@ -387,14 +387,6 @@ window.rkOpenOrder = function(toolId) {
   const tool = customerTools.find(item => Number(item.id) === Number(toolId));
   if (!tool) return;
 
-  if (!currentUser) {
-    showModal("Login Required", `
-      <p>Please login before placing an order.</p>
-      <button class="rk-action" onclick="window.location.href='server.html#login'">Login / Register</button>
-    `);
-    return;
-  }
-
   if (customerProfile?.is_blocked) {
     showMessage("Your account is blocked. Please contact support.", true);
     return;
@@ -428,7 +420,16 @@ window.rkOpenOrder = function(toolId) {
     <p id="rkOrderMessage"></p>
   `);
 
-  $("rkConfirmOrder").addEventListener("click", () => rkSubmitOrder(tool));
+  $("rkConfirmOrder").addEventListener("click", () => {
+    if (!currentUser) {
+      showModal("Login Required", `
+        <p>Please login or register to place this order.</p>
+        <button class="rk-action" onclick="window.location.href='server.html#login'">Login / Register</button>
+      `);
+      return;
+    }
+    rkSubmitOrder(tool);
+  });
 };
 
 async function rkSubmitOrder(tool) {
