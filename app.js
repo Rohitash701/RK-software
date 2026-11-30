@@ -451,7 +451,7 @@ window.rkOpenOrder = function(toolId) {
 
   const required = [];
   if (tool.username_required) required.push(["username", "Username"]);
-  if (tool.email_required) required.push(["email", "Email Address"]);
+  if (tool.gmail_required) required.push(["email", "Email Address"]);
   if (tool.otp_enabled) required.push(["otp", "OTP"]);
   if (tool.credit_enabled) required.push(["credits", "Credits"]);
 
@@ -497,7 +497,7 @@ async function rkSubmitOrder(tool) {
 
   for (const [key, required, label] of [
     ["username", tool.username_required, "Username"],
-    ["email", tool.email_required, "Email"],
+    ["email", tool.gmail_required, "Email"],
     ["otp", tool.otp_enabled, "OTP"],
     ["credits", tool.credit_enabled, "Credits"]
   ]) {
