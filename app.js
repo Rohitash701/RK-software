@@ -211,6 +211,54 @@ async function loadWebsiteSettings() {
   renderContactDetails();
 }
 
+async function enforceMaintenanceMode() {
+  const enabledValue = settingValue("maintenance_mode");
+  const enabled = enabledValue === true || String(enabledValue).toLowerCase() === "true";
+  const existing = $("rkMaintenanceOverlay");
+
+  if (!enabled) {
+    existing?.remove();
+    return false;
+  }
+
+  let isAdmin = false;
+  if (currentUser) {
+    try {
+      const { data, error } = await supabaseClient.rpc("is_admin");
+      if (!error) isAdmin = data === true;
+    } catch (error) {
+      console.warn("Admin maintenance bypass check:", error.message);
+    }
+  }
+
+  if (isAdmin) {
+    existing?.remove();
+    return false;
+  }
+
+  if (!existing) {
+    const overlay = document.createElement("div");
+    overlay.id = "rkMaintenanceOverlay";
+    overlay.setAttribute("role", "status");
+    overlay.setAttribute("aria-live", "polite");
+    const whatsapp = String(settingValue("whatsapp_number") || "").replace(/\D/g, "");
+    const contact = whatsapp
+      ? '<a href="https://wa.me/' + whatsapp + '" target="_blank" rel="noopener noreferrer">Contact RK SOFTWARE on WhatsApp</a>'
+      : "";
+    overlay.innerHTML =
+      '<div class="rk-maintenance-card">' +
+        '<div class="rk-maintenance-mark">RK</div>' +
+        '<p class="rk-maintenance-kicker">RK SOFTWARE</p>' +
+        '<h1>We’ll be back shortly</h1>' +
+        '<p>Our website is temporarily under maintenance while we improve the service. Please check back soon.</p>' +
+        contact +
+      '</div>';
+    document.body.appendChild(overlay);
+  }
+
+  return true;
+}
+
 function settingValue(key) {
   const value = websiteSettings[key];
 
@@ -806,6 +854,9 @@ async function startApp() {
   if ($("currency")) $("currency").value = currency;
 
   await loadWebsiteSettings();
+
+  const maintenanceBlocked = await enforceMaintenanceMode();
+  if (maintenanceBlocked) return;
 
   if (currentUser) {
     await loadCustomerData();
