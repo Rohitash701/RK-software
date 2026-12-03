@@ -483,7 +483,7 @@ async function loadCustomers(){
   box.textContent="Loading customers...";
   showMessage("customerMessage","");
   let query=supabaseClient.from("rk_customer_profiles")
-    .select("user_id,customer_id,full_name,email,currency,is_blocked,created_at")
+    .select("user_id,customer_id,full_name,email,currency,is_blocked,account_type,reseller_status,created_at")
     .order("created_at",{ascending:false}).limit(100);
   if(term){
     if(term.includes("@"))query=query.ilike("email","%"+term+"%");
@@ -501,6 +501,12 @@ async function loadCustomers(){
     addText(item,"p","Gmail: "+customer.email);
     addText(item,"p","Currency: "+customer.currency);
     addText(item,"p","Status: "+(customer.is_blocked?"Blocked":"Active"));
+    const accountType=(customer.account_type||"customer").toLowerCase();
+    addText(item,"p","Account Type: "+(accountType==="reseller"?"RESELLER":"RETAILER"));
+    const roleBtn=document.createElement("button");
+    roleBtn.className="small "+(accountType==="reseller"?"secondary":"success");
+    roleBtn.textContent=accountType==="reseller"?"Convert to Retailer":"Convert to Reseller";
+    roleBtn.onclick=()=>toggleCustomerRole(customer,accountType);
     const walletBtn=document.createElement("button");
     walletBtn.className="small success";
     walletBtn.textContent="Open Wallet";
@@ -513,9 +519,21 @@ async function loadCustomers(){
     blockBtn.className="small "+(customer.is_blocked?"success":"danger");
     blockBtn.textContent=customer.is_blocked?"Unblock Customer":"Block Customer";
     blockBtn.onclick=()=>toggleCustomerBlock(customer);
-    item.append(walletBtn,blockBtn);
+    item.append(roleBtn,walletBtn,blockBtn);
     box.appendChild(item);
   });
+}
+
+async function toggleCustomerRole(customer,currentType){
+  const next=currentType==="reseller"?"customer":"reseller";
+  const label=next==="reseller"?"Reseller":"Retailer";
+  if(!confirm("Convert "+(customer.email||customer.customer_id)+" to "+label+"?"))return;
+  const {error}=await supabaseClient.from("rk_customer_profiles")
+    .update({account_type:next,reseller_status:next==="reseller"?"approved":"not_requested"})
+    .eq("user_id",customer.user_id);
+  if(error){alert("Role update failed: "+error.message);return;}
+  alert("Account converted to "+label+".");
+  loadCustomers();
 }
 
 async function toggleCustomerBlock(customer){
