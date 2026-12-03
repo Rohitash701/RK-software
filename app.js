@@ -806,13 +806,14 @@ async function startApp() {
   if ($("currency")) $("currency").value = currency;
 
   await loadWebsiteSettings();
-  await loadTools();
 
   if (currentUser) {
     await loadCustomerData();
   } else {
     renderAccount();
   }
+
+  await loadTools();
 }
 
 if ($("currency")) {
