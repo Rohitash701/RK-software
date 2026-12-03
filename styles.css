@@ -266,3 +266,22 @@ footer{background:#050505;border-top:1px solid #222}
 .rk-banner-image{display:block;width:100%;height:auto;object-fit:cover;border:0}
 .rk-banner-hero{width:100%;border-radius:10px}
 .rk-banner-lower{width:100%;border-radius:10px}
+
+
+/* RK SOFTWARE final launch polish: consistent black / orange palette */
+:root{--blue:#ff8a24;--orange:#ff861f;--black:#080808;--panel:#151515;--muted:#b8b8b8;--line:#303030}
+.trust-strip{background:linear-gradient(90deg,#f58220,#ff9d3d);color:#111}
+.category:hover{border-color:#ff861f;box-shadow:0 16px 36px rgba(255,134,31,.14)}
+.category span,.feature-icon{color:#ff861f}
+.rk-welcome-icons a:nth-child(n) span{color:#ff861f}
+.rk-welcome-icons a:nth-child(n){background:linear-gradient(145deg,#1b1b1b,#101010);border-color:#303030}
+.rk-gsm-showcase-secondary{background:radial-gradient(ellipse at 82% 45%,rgba(255,134,31,.13),transparent 40%),linear-gradient(110deg,#070707,#101010)}
+.rk-float-telegram{background:#f58220}
+#rkMaintenanceOverlay{position:fixed;inset:0;z-index:999999;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at 50% 20%,rgba(255,134,31,.16),transparent 42%),rgba(5,5,5,.98);color:#f7f7f7;text-align:center}
+.rk-maintenance-card{width:min(560px,100%);padding:38px 28px;border:1px solid #49301d;border-radius:18px;background:linear-gradient(145deg,#171717,#090909);box-shadow:0 24px 80px #000b}
+.rk-maintenance-mark{display:grid;place-items:center;width:66px;height:66px;margin:0 auto 16px;border-radius:14px;background:#ff861f;color:#111;font:800 26px 'Space Grotesk',sans-serif}
+.rk-maintenance-kicker{color:#ff9b45!important;font-size:11px!important;font-weight:800;letter-spacing:3px}
+.rk-maintenance-card h1{margin:10px 0;color:#fff;font:700 clamp(28px,5vw,42px) 'Space Grotesk',sans-serif}
+.rk-maintenance-card p{color:#c4c4c4;line-height:1.8}
+.rk-maintenance-card a{display:inline-block;margin-top:12px;padding:12px 18px;border-radius:7px;background:#ff861f;color:#111;font-weight:800;text-decoration:none}
+@media(max-width:760px){.rk-maintenance-card{padding:30px 20px}}
