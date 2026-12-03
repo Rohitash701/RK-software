@@ -21,9 +21,11 @@ function money(amount, cur = currency) {
 }
 
 function toolPrice(tool) {
-  return currency === "INR"
-    ? Number(tool.price_inr ?? tool.price ?? 0)
-    : Number(tool.price_usd ?? 0);
+  const reseller = String(customerProfile?.account_type || "customer").toLowerCase() === "reseller";
+  if (currency === "INR") {
+    return Number((reseller ? tool.reseller_price_inr : null) ?? tool.price_inr ?? tool.price ?? 0);
+  }
+  return Number((reseller ? tool.reseller_price_usd : null) ?? tool.price_usd ?? 0);
 }
 
 function injectStyles() {
@@ -290,7 +292,7 @@ async function loadTools() {
 }
 
 function renderToolCard(tool) {
-  const price = toolPrice(tool);
+  const price = currentUser ? money(toolPrice(tool)) : "Login to view price";
   const photo = tool.image_url
     ? `<img class="rk-product-photo" src="${escapeHTML(tool.image_url)}" alt="${escapeHTML(tool.name)}">`
     : `<div class="product-image">${escapeHTML(tool.name)}</div>`;
@@ -302,7 +304,7 @@ function renderToolCard(tool) {
         <h3>${escapeHTML(tool.name)}</h3>
         <div class="product-meta">
           <span>${escapeHTML(tool.category || "Service")}</span>
-          <b class="price">${money(price)}</b>
+          <b class="price">${price}</b>
         </div>
         <p>${escapeHTML(tool.description || "Details coming soon")}</p>
         <button type="button" class="rk-action" onclick="rkOpenOrder(${Number(tool.id)})">
@@ -415,6 +417,7 @@ async function loadCustomerData() {
   customerProfile = profileResult.data;
   customerWallet = walletResult.data;
 
+  renderTools();
   renderAccount();
 }
 
@@ -456,7 +459,11 @@ function renderAccount() {
         <b>${escapeHTML(customerProfile?.customer_id || "Pending")}</b>
       </div>
       <div class="rk-info-card">
-        <h3>Account</h3>
+        <h3>Account Type</h3>
+        <b>${String(customerProfile?.account_type || "customer").toLowerCase() === "reseller" ? "RESELLER" : "RETAILER"}</b>
+      </div>
+      <div class="rk-info-card">
+        <h3>Account Status</h3>
         <b>${customerProfile?.is_blocked ? "Blocked" : "Active"}</b>
       </div>
     </div>
@@ -542,7 +549,7 @@ window.rkOpenOrder = function(toolId) {
   showModal("Place Order", `
     <h3>${escapeHTML(tool.name)}</h3>
     <p>${escapeHTML(tool.description || "")}</p>
-    <p>Price: <b>${money(toolPrice(tool))}</b></p>
+    <p>Price: <b>${currentUser ? money(toolPrice(tool)) : "Login to view price"}</b></p>
     <p>Wallet: <b>${money(customerWallet?.balance || 0)}</b></p>
     ${fields}
     ${quantityField}
