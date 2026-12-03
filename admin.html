@@ -159,6 +159,7 @@ label.check input{width:auto;margin:0}
 <input id="priceUSD" type="number" min="0" placeholder="Retailer Price USD">
 <input id="resellerPriceINR" type="number" min="0" placeholder="Reseller Price INR (optional; blank = Retailer rate)">
 <input id="resellerPriceUSD" type="number" min="0" placeholder="Reseller Price USD (optional; blank = Retailer rate)">
+<input id="resellerCreditPrice" type="number" min="0" placeholder="Reseller Credit Price (optional)">
 <textarea id="toolDescription" placeholder="Description"></textarea>
 <h3>Tool Photo (Optional)</h3>
 <label class="field-label" for="toolPhoto">Upload Tool Photo</label>
@@ -599,8 +600,10 @@ $("addToolBtn").onclick=async()=>{
   const resellerUsdRaw=$("resellerPriceUSD").value.trim();
   const resellerInr=resellerInrRaw===""?null:Number(resellerInrRaw);
   const resellerUsd=resellerUsdRaw===""?null:Number(resellerUsdRaw);
+  const resellerCreditRaw=$("resellerCreditPrice").value.trim();
+  const resellerCredit=resellerCreditRaw===""?null:Number(resellerCreditRaw);
   if(!name||!category){showMessage("toolMessage","Enter tool name and category.","bad");return;}
-  if(inr<0||usd<0||(resellerInr!==null&&(!Number.isFinite(resellerInr)||resellerInr<0))||(resellerUsd!==null&&(!Number.isFinite(resellerUsd)||resellerUsd<0))){showMessage("toolMessage","Enter valid non-negative prices.","bad");return;}
+  if(inr<0||usd<0||(resellerInr!==null&&(!Number.isFinite(resellerInr)||resellerInr<0))||(resellerUsd!==null&&(!Number.isFinite(resellerUsd)||resellerUsd<0))||(resellerCredit!==null&&(!Number.isFinite(resellerCredit)||resellerCredit<0))){showMessage("toolMessage","Enter valid non-negative prices.","bad");return;}
   if(Number($("minQuantity").value)>Number($("maxQuantity").value)){
     showMessage("toolMessage","Maximum quantity must be greater than minimum.","bad");return;
   }
@@ -617,7 +620,7 @@ $("addToolBtn").onclick=async()=>{
     }
     const {error}=await supabaseClient.from("tools").insert([{
       name,category,price_inr:inr,price_usd:usd,
-      reseller_price_inr:resellerInr,reseller_price_usd:resellerUsd,
+      reseller_price_inr:resellerInr,reseller_price_usd:resellerUsd,reseller_credit_price:resellerCredit,
       description:$("toolDescription").value.trim(),
       image_url:imageUrl,is_active:true,service_type:serviceType,
       otp_enabled:$("otpEnabled").checked,
@@ -631,7 +634,7 @@ $("addToolBtn").onclick=async()=>{
     }]);
     if(error)throw error;
     showMessage("toolMessage","Tool added successfully.","good");
-    ["toolName","priceINR","priceUSD","resellerPriceINR","resellerPriceUSD","toolDescription","creditPrice"].forEach(id=>$(id).value="");
+    ["toolName","priceINR","priceUSD","resellerPriceINR","resellerPriceUSD","resellerCreditPrice","toolDescription","creditPrice"].forEach(id=>$(id).value="");
     $("toolCategory").value="";
     ["otpEnabled","creditEnabled","quantityEnabled","usernameRequired","gmailRequired"].forEach(id=>$(id).checked=false);
     $("minQuantity").value="1";$("maxQuantity").value="1";
@@ -665,6 +668,7 @@ async function loadTools(){
     addText(item,"p","Category: "+(tool.category||"N/A"));
     addText(item,"p","Retailer: ₹"+(tool.price_inr??0)+" / $"+(tool.price_usd??0));
     addText(item,"p","Reseller: ₹"+(tool.reseller_price_inr??tool.price_inr??0)+" / $"+(tool.reseller_price_usd??tool.price_usd??0)+(tool.reseller_price_inr==null&&tool.reseller_price_usd==null?" (same as Retailer until set)":""));
+    if(tool.credit_enabled)addText(item,"p","Credit price — Retailer: "+(tool.credit_price??0)+" | Reseller: "+(tool.reseller_credit_price??tool.credit_price??0));
     addText(item,"p","Status: "+(tool.is_active?"Active":"Inactive"));
     const photoInput=document.createElement("input");
     photoInput.type="file";photoInput.accept="image/png,image/jpeg,image/webp";photoInput.style.display="none";
@@ -689,9 +693,10 @@ async function loadTools(){
       const b=prompt("Retailer USD price",tool.price_usd??0);if(b===null)return;
       const ri=prompt("Reseller INR price (blank = use Retailer price)",tool.reseller_price_inr??"");if(ri===null)return;
       const ru=prompt("Reseller USD price (blank = use Retailer price)",tool.reseller_price_usd??"");if(ru===null)return;
-      const values=[a,b,ri,ru];
+      const rc=prompt("Reseller credit price (blank = use Retailer credit price)",tool.reseller_credit_price??"");if(rc===null)return;
+      const values=[a,b,ri,ru,rc];
       if(values.some(v=>v.trim()!==""&&(!Number.isFinite(Number(v))||Number(v)<0))||a.trim()===""||b.trim()===""){alert("Enter valid non-negative prices. Leave reseller prices blank to use Retailer rates.");return;}
-      const {error}=await supabaseClient.from("tools").update({price_inr:Number(a),price_usd:Number(b),reseller_price_inr:ri.trim()===""?null:Number(ri),reseller_price_usd:ru.trim()===""?null:Number(ru)}).eq("id",tool.id);
+      const {error}=await supabaseClient.from("tools").update({price_inr:Number(a),price_usd:Number(b),reseller_price_inr:ri.trim()===""?null:Number(ri),reseller_price_usd:ru.trim()===""?null:Number(ru),reseller_credit_price:rc.trim()===""?null:Number(rc)}).eq("id",tool.id);
       if(error)alert(error.message);else loadTools();
     };
     const toggle=document.createElement("button");
